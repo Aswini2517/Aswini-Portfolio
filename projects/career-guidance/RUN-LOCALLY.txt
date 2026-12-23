@@ -1,0 +1,17 @@
+AI Career Guidance Assistant
+
+OPEN THE WEBSITE PREVIEW:
+- From the portfolio, click View Project. The preview opens from frontend/dist/index.html.
+- Keep the complete extracted portfolio folder together and use VS Code Live Server.
+
+RUN THE DEVELOPMENT VERSION:
+1. Install Node.js.
+2. Open a terminal in this frontend folder.
+3. Run: npm install
+4. Run: npm run dev
+5. Open the URL printed by Vite.
+
+BACKEND:
+The backend source is in ../backend. It uses Express and MySQL. Configure the database in backend/db.js
+for your own local MySQL setup and start the backend separately. The static preview displays the frontend;
+login/register and data features that call the API need the backend and database running.

@@ -1,0 +1,42 @@
+
+.results-page {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.results-content {
+  flex: 1;
+}
+
+.results-card {
+  min-height: 200px;
+}
+
+.results-placeholder {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.results-raw-data {
+  background-color: #1a1a2e;
+  color: #e5e7eb;
+  padding: 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 768px) {
+  .results-page {
+    flex-direction: column;
+  }
+}

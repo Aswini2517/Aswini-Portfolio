@@ -1,0 +1,9 @@
+Smart Online Hotel Management System – Royal Grand
+
+OPEN THE WEBSITE:
+- From the portfolio, click View Project.
+- The hotel homepage is site/index.html. Use Live Server for correct local paths.
+
+NOTE:
+The HTML/CSS pages and image assets are included. Booking/feedback PHP actions need a PHP server
+such as XAMPP Apache and any database configuration required by those PHP files.

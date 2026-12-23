@@ -1,0 +1,11 @@
+Gemini configuration for backend/config/config.php
+
+Add these entries inside the PHP array returned by config.php:
+
+'gemini_api_key' => 'PASTE_YOUR_GEMINI_API_KEY_HERE',
+'gemini_model' => 'gemini-2.5-flash',
+
+Do not paste your API key into frontend/.env, React code, GitHub, screenshots,
+or any file that is publicly accessible. Keep backend/config/config.php private.
+
+Create an API key in Google AI Studio: https://aistudio.google.com/app/apikey

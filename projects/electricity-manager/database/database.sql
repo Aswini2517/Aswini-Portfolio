@@ -1,0 +1,39 @@
+CREATE DATABASE IF NOT EXISTS smart_electricity_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE smart_electricity_manager;
+CREATE TABLE IF NOT EXISTS users(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120) NOT NULL,email VARCHAR(190) NOT NULL UNIQUE,password_hash VARCHAR(255) NOT NULL,meter_id VARCHAR(100),role ENUM('user','admin') DEFAULT 'user',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS appliances(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,name VARCHAR(120) NOT NULL,category VARCHAR(60) DEFAULT 'Other',power_w DECIMAL(10,2) NOT NULL,hours_per_day DECIMAL(5,2) NOT NULL,quantity INT NOT NULL DEFAULT 1,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS electricity_usage(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,appliance_id INT NULL,energy_kwh DECIMAL(10,3) NOT NULL,reading_type ENUM('simulated','meter') DEFAULT 'simulated',recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,FOREIGN KEY(appliance_id) REFERENCES appliances(id) ON DELETE SET NULL,INDEX(user_id,recorded_at));
+CREATE TABLE IF NOT EXISTS electricity_tariffs(id INT AUTO_INCREMENT PRIMARY KEY,label VARCHAR(120) NOT NULL,rate_per_kwh DECIMAL(10,3) NOT NULL,active TINYINT(1) DEFAULT 1,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS usage_budgets(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL UNIQUE,monthly_kwh DECIMAL(10,2) NOT NULL,alert_percent INT DEFAULT 80,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS alerts(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,title VARCHAR(180),message TEXT,severity ENUM('low','medium','high') DEFAULT 'low',is_read TINYINT(1) DEFAULT 0,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS ai_recommendations(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,title VARCHAR(180),description TEXT,potential_saving DECIMAL(10,2) DEFAULT 0,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS usage_predictions(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,prediction_date DATE,predicted_kwh DECIMAL(10,3),model_name VARCHAR(100),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS anomaly_detections(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,actual_kwh DECIMAL(10,3),expected_kwh DECIMAL(10,3),severity VARCHAR(30),details TEXT,detected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS bill_history(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,billing_month CHAR(7),consumption_kwh DECIMAL(10,3),estimated_amount DECIMAL(10,2),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS notifications(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,title VARCHAR(180),message TEXT,is_read TINYINT(1) DEFAULT 0,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS daily_reminders(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,reminder_text VARCHAR(255),reminder_date DATE,completed TINYINT(1) DEFAULT 0,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS admin_settings(id INT AUTO_INCREMENT PRIMARY KEY,setting_key VARCHAR(100) UNIQUE,setting_value TEXT);
+INSERT INTO electricity_tariffs(label,rate_per_kwh,active) SELECT 'Default demo tariff',7.00,1 WHERE NOT EXISTS(SELECT 1 FROM electricity_tariffs);
+
+-- WattWise AI Assistant conversation storage (also provided as a separate migration).
+CREATE TABLE IF NOT EXISTS ai_conversations (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(180) NOT NULL DEFAULT 'New conversation',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ai_conversations_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_ai_conversations_user_updated (user_id, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS ai_chat_messages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  conversation_id BIGINT UNSIGNED NOT NULL,
+  user_id INT NOT NULL,
+  role ENUM('user','model') NOT NULL,
+  content MEDIUMTEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_ai_messages_conversation FOREIGN KEY (conversation_id) REFERENCES ai_conversations(id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_messages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_ai_messages_conversation (conversation_id, id),
+  INDEX idx_ai_messages_user (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

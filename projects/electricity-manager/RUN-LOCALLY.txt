@@ -1,0 +1,18 @@
+Smart Electricity Usage Manager Using AI
+
+OPEN THE FRONTEND PREVIEW:
+- From the portfolio, click View Project. The preview opens from frontend/dist/index.html.
+- Keep the complete extracted portfolio folder together and use VS Code Live Server.
+
+RUN THE FRONTEND IN DEVELOPMENT:
+1. Install Node.js.
+2. Open a terminal in frontend.
+3. Run: npm install
+4. Run: npm run dev
+
+FULL-STACK REQUIREMENTS:
+This is a full-stack project. The frontend's data features require the PHP API, MySQL database and
+Python AI service. Follow documentation/INSTALLATION.md and README.md for setup. Import the SQL
+files from database/ into MySQL/phpMyAdmin. Create your own backend/config/config.php from
+backend/config/config.example.php and configure local credentials. Secret/local configuration files
+were intentionally not copied into this portfolio ZIP.
