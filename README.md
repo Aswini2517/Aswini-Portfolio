@@ -29,9 +29,6 @@ A responsive multi-page portfolio built with HTML5, CSS3 and vanilla JavaScript.
   - `assets/certificates/sololearn-python-developer.jpg`
 - Project screenshots: add to `assets/images/projects/`
 
-## Before publishing
-The uploaded resume did not contain direct LinkedIn/GitHub URLs, project repository/demo URLs, or certificate files. Add only verified URLs and actual files, then update the corresponding page links. No fake links are included.
-
 ## Profile links
 - LinkedIn: https://www.linkedin.com/in/porakapalli-aswini-1a1562370
 - GitHub: https://github.com/Aswini2517
